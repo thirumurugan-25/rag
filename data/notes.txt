@@ -1,0 +1,24 @@
+Machine Learning Basics - Study Notes
+
+What is machine learning?
+Machine learning is a field of computer science where a program learns patterns from data instead of being given fixed rules. The program is trained on examples, and then it uses what it learned to make predictions on new data it has not seen before.
+
+Types of machine learning
+Supervised learning uses labeled data. Each example has an input and the correct answer, called the label. The model learns the relationship between them. Classification predicts a category, such as whether an email is spam or not spam. Regression predicts a number, such as the price of a house.
+Unsupervised learning uses data without labels. The model looks for structure by itself. Clustering is a common task, where similar items are grouped together, for example grouping customers by buying behavior.
+Reinforcement learning is different. An agent takes actions in an environment and receives rewards or penalties. Over time it learns a strategy that gives the highest total reward.
+
+Training and testing
+The data is usually split into a training set and a test set. The model learns from the training set. The test set is kept aside and used only at the end to check how well the model works on new data. A common split is 80 percent for training and 20 percent for testing. Some projects also use a validation set to tune settings while building the model.
+
+Overfitting and underfitting
+Overfitting happens when a model learns the training data too closely, including its noise, so it performs well on training data but poorly on new data. Underfitting happens when a model is too simple to capture the pattern, so it performs poorly even on the training data. Ways to reduce overfitting include getting more data, using a simpler model, and using regularization.
+
+Evaluation metrics
+Accuracy is the fraction of predictions that are correct. It can be misleading when classes are unbalanced. If only 1 percent of emails are spam, a model that always says not spam is 99 percent accurate but useless. Precision is the fraction of predicted positives that are truly positive. Recall is the fraction of real positives that the model finds. The F1 score combines precision and recall into one number.
+
+Features
+A feature is an input variable that describes an example, such as the size of a house or the number of rooms. Feature engineering means creating or transforming features to help the model learn better. Features on very different scales are often normalized so that no single feature dominates.
+
+Common algorithms
+Linear regression fits a straight line to predict a number. Logistic regression is used for classification despite its name. Decision trees split data using a series of questions. Random forests combine many decision trees to get a more stable result. K-means is a popular clustering algorithm. Neural networks are made of layers of connected units and are the basis of deep learning.

@@ -1,0 +1,35 @@
+{
+  "answerable": [
+    {"question": "What is supervised learning?", "keywords": ["labeled data"]},
+    {"question": "What does clustering do?", "keywords": ["grouped together"]},
+    {"question": "What is a common train test split?", "keywords": ["80 percent"]},
+    {"question": "What is overfitting?", "keywords": ["learns the training data too closely"]},
+    {"question": "How is precision different from recall?", "keywords": ["Recall is the fraction"]},
+    {"question": "Why can accuracy be misleading?", "keywords": ["unbalanced"]},
+    {"question": "What is feature engineering?", "keywords": ["Feature engineering"]},
+    {"question": "What is reinforcement learning?", "keywords": ["rewards or penalties"]},
+    {"question": "How can overfitting be reduced?", "keywords": ["regularization"]},
+    {"question": "What is K-means?", "keywords": ["clustering algorithm"]},
+    {"question": "What is a random forest?", "keywords": ["many decision trees"]},
+    {"question": "What is underfitting?", "keywords": ["too simple"]},
+    {"question": "How do I stop a model from memorizing noise in the data?", "keywords": ["regularization"]},
+    {"question": "what is k means", "keywords": ["clustering algorithm"]},
+    {"question": "k means clustering", "keywords": ["clustering algorithm"]},
+    {"question": "explain overfiting", "keywords": ["learns the training data too closely"]},
+    {"question": "precision vs recall", "keywords": ["Recall is the fraction"]},
+    {"question": "80 20 split", "keywords": ["80 percent"]},
+    {"question": "random forest meaning", "keywords": ["many decision trees"]}
+  ],
+  "unanswerable": [
+    "Who won the cricket world cup?",
+    "What is the capital of France?",
+    "How do I cook biryani?",
+    "What is the weather today?",
+    "Who is the prime minister of India?",
+    "What is gradient descent?",
+    "How does a support vector machine work?",
+    "What is a convolutional neural network?",
+    "What is the difference between bagging and boosting?",
+    "What is a confusion matrix?"
+  ]
+}

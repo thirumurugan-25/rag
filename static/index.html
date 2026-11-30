@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Document Q&A</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 0 auto; padding: 16px; background: #f5f6f8; }
+    h1 { font-size: 1.3rem; margin: 0; }
+    h2 { font-size: 1rem; margin: 0 0 8px; }
+    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .card { background: white; border: 1px solid #ddd; border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; }
+    ul { list-style: none; padding: 0; margin: 0 0 10px; }
+    li { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; font-size: 0.9rem; }
+    #upload-status { font-size: 0.85rem; color: #444; margin: 6px 0 0; }
+    #chat { display: flex; flex-direction: column; gap: 10px; min-height: 200px; }
+    .msg { padding: 10px 14px; border-radius: 10px; max-width: 85%; white-space: pre-wrap; }
+    .user { background: #2563eb; color: white; align-self: flex-end; }
+    .bot { background: white; border: 1px solid #ddd; align-self: flex-start; }
+    details { margin-top: 8px; font-size: 0.85rem; color: #444; }
+    form { display: flex; gap: 8px; margin-top: 8px; }
+    input[type=text] { flex: 1; padding: 10px; border: 1px solid #bbb; border-radius: 8px; font-size: 1rem; }
+    button { padding: 10px 18px; border: 0; border-radius: 8px; background: #2563eb; color: white; font-size: 1rem; cursor: pointer; }
+    button.small { padding: 4px 10px; font-size: 0.8rem; }
+    button.danger { background: #dc2626; }
+    button.gray { background: #64748b; }
+    button:disabled { background: #94a3b8; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <h1>Document Q&amp;A</h1>
+    <button id="clear" class="small gray" type="button">Clear chat</button>
+  </div>
+
+  <section class="card">
+    <h2>Documents</h2>
+    <ul id="docs"></ul>
+    <form id="upload-form">
+      <input type="file" id="file" accept=".txt,.md,.pdf" required>
+      <button id="upload-btn">Upload</button>
+    </form>
+    <p id="upload-status"></p>
+  </section>
+
+  <div id="chat"></div>
+  <form id="form">
+    <input type="text" id="question" placeholder="Ask a question about your documents" autocomplete="off" required>
+    <button id="send">Ask</button>
+  </form>
+
+  <script>
+    const docsList = document.getElementById("docs");
+    const uploadForm = document.getElementById("upload-form");
+    const fileInput = document.getElementById("file");
+    const uploadBtn = document.getElementById("upload-btn");
+    const uploadStatus = document.getElementById("upload-status");
+    const chat = document.getElementById("chat");
+    const form = document.getElementById("form");
+    const input = document.getElementById("question");
+    const button = document.getElementById("send");
+    const clearBtn = document.getElementById("clear");
+
+    async function loadDocuments() {
+      const response = await fetch("/documents");
+      const docs = await response.json();
+      docsList.innerHTML = "";
+      if (docs.length === 0) {
+        const li = document.createElement("li");
+        li.textContent = "No documents yet. Upload one to start.";
+        docsList.appendChild(li);
+        return;
+      }
+      docs.forEach((doc) => {
+        const li = document.createElement("li");
+        const label = document.createElement("span");
+        label.textContent = doc.name + " (" + doc.chunks + " chunks)";
+        const del = document.createElement("button");
+        del.textContent = "Delete";
+        del.className = "small danger";
+        del.addEventListener("click", () => deleteDocument(doc));
+        li.appendChild(label);
+        li.appendChild(del);
+        docsList.appendChild(li);
+      });
+    }
+
+    async function deleteDocument(doc) {
+      if (!confirm("Delete " + doc.name + "?")) return;
+      const response = await fetch("/documents/" + doc.id, { method: "DELETE" });
+      if (!response.ok) alert("Could not delete the document.");
+      loadDocuments();
+    }
+
+    uploadForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const file = fileInput.files[0];
+      if (!file) return;
+      const formData = new FormData();
+      formData.append("file", file);
+      uploadBtn.disabled = true;
+      uploadStatus.textContent = "Uploading and indexing...";
+      try {
+        const response = await fetch("/documents", { method: "POST", body: formData });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "Upload failed");
+        uploadStatus.textContent = "Added " + data.name + " (" + data.chunks + " chunks).";
+        fileInput.value = "";
+        loadDocuments();
+      } catch (error) {
+        uploadStatus.textContent = "Upload failed: " + error.message;
+      }
+      uploadBtn.disabled = false;
+    });
+
+    function addMessage(text, kind) {
+      const div = document.createElement("div");
+      div.className = "msg " + kind;
+      div.textContent = text;
+      chat.appendChild(div);
+      return div;
+    }
+
+    function addSources(messageDiv, sources) {
+      if (!sources || sources.length === 0) return;
+      const details = document.createElement("details");
+      const summary = document.createElement("summary");
+      summary.textContent = "Sources (" + sources.length + ")";
+      details.appendChild(summary);
+      sources.forEach((source, i) => {
+        const p = document.createElement("p");
+        p.textContent = "[" + (i + 1) + "] " + source.source + " (score " + source.score + "): " + source.text;
+        details.appendChild(p);
+      });
+      messageDiv.appendChild(details);
+    }
+
+    async function loadHistory() {
+      const response = await fetch("/history");
+      const messages = await response.json();
+      messages.forEach((message) => {
+        if (message.role === "user") {
+          addMessage(message.content, "user");
+        } else {
+          const bot = addMessage(message.content, "bot");
+          addSources(bot, message.sources);
+        }
+      });
+    }
+
+    clearBtn.addEventListener("click", async () => {
+      if (!confirm("Clear the whole conversation?")) return;
+      await fetch("/history", { method: "DELETE" });
+      chat.innerHTML = "";
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const question = input.value.trim();
+      if (!question) return;
+      addMessage(question, "user");
+      input.value = "";
+      button.disabled = true;
+      const bot = addMessage("Thinking...", "bot");
+      try {
+        const response = await fetch("/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question }),
+        });
+        if (!response.ok) {
+          let detail = "Server error " + response.status;
+          try { detail = (await response.json()).detail || detail; } catch (e) {}
+          throw new Error(detail);
+        }
+        const data = await response.json();
+        bot.textContent = data.answer;
+        addSources(bot, data.sources);
+      } catch (error) {
+        bot.textContent = "Something went wrong: " + error.message;
+      }
+      button.disabled = false;
+      input.focus();
+    });
+
+    loadDocuments();
+    loadHistory();
+  </script>
+</body>
+</html>

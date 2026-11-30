@@ -1,0 +1,15 @@
+[
+  {"question": "What is a foreign key?", "must_include": ["primary key", "another table"]},
+  {"question": "What is the difference between WHERE and HAVING?", "must_include": ["before", "after"]},
+  {"question": "What does a left join return?", "must_include": ["all rows", "left table", "null"]},
+  {"question": "What does second normal form require?", "must_include": ["composite"]},
+  {"question": "What does atomicity mean?", "must_include": ["none"]},
+  {"question": "What is durability in ACID?", "must_include": ["committed", "crash"]},
+  {"question": "Which isolation level prevents phantom reads?", "must_include": ["serializable"]},
+  {"question": "What is a dirty read?", "must_include": ["not yet committed|uncommitted|not committed"]},
+  {"question": "How is a deadlock resolved?", "must_include": ["rolling back|rollback|rolls back|roll back", "victim"]},
+  {"question": "How many clustered indexes can a table have?", "must_include": ["one|1|single"]},
+  {"question": "Can a primary key contain NULL values?", "must_include": ["cannot|can not|can't|not|no"]},
+  {"question": "Why can too many indexes slow down a database?", "must_include": ["write|insert|update"]},
+  {"question": "Which relational DBMS software examples are mentioned?", "must_include": ["mysql", "postgresql", "oracle"], "must_not_include": ["sql server", "sqlite", "mariadb", "db2"]}
+]

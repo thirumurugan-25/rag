@@ -1,0 +1,38 @@
+{
+  "answerable": [
+    {"question": "What is a DBMS?", "keywords": ["software that stores, organizes and retrieves data"]},
+    {"question": "What is the difference between a super key and a candidate key?", "keywords": ["minimal super key"]},
+    {"question": "What is a foreign key?", "keywords": ["refers to the primary key of another table"]},
+    {"question": "What does DDL stand for?", "keywords": ["Data Definition Language"]},
+    {"question": "What is the difference between WHERE and HAVING?", "keywords": ["HAVING filters groups"]},
+    {"question": "What does a left join return?", "keywords": ["all rows from the left table"]},
+    {"question": "What is normalization?", "keywords": ["organizing tables to reduce redundancy"]},
+    {"question": "What does second normal form require?", "keywords": ["depends on only part of a composite primary key"]},
+    {"question": "What is a transitive dependency?", "keywords": ["depends on another non-key column"]},
+    {"question": "What does atomicity mean?", "keywords": ["all operations in the transaction happen or none do"]},
+    {"question": "What is durability in ACID?", "keywords": ["survive crashes"]},
+    {"question": "What is a dirty read?", "keywords": ["not yet committed"]},
+    {"question": "Which isolation level prevents phantom reads?", "keywords": ["SERIALIZABLE prevents all three problems"]},
+    {"question": "What is a deadlock and how is it resolved?", "keywords": ["called the victim"]},
+    {"question": "Why can too many indexes be a problem?", "keywords": ["slow down writes"]},
+    {"question": "How many clustered indexes can a table have?", "keywords": ["only one clustered index"]},
+    {"question": "can a primary key be null", "keywords": ["cannot contain NULL"]},
+    {"question": "difference between inner and outer join", "keywords": ["only the rows that have a match in both tables"]},
+    {"question": "why would anyone denormalize", "keywords": ["denormalize on purpose"]},
+    {"question": "shared lock vs exclusive lock", "keywords": ["exclusive lock allows only one transaction"]},
+    {"question": "compare different types of joints", "keywords": ["all rows from the left table"]},
+    {"question": "compare different types of joins", "keywords": ["all rows from the left table"]}
+  ],
+  "unanswerable": [
+    "Who won the cricket world cup?",
+    "How do I cook biryani?",
+    "What is the capital of France?",
+    "What is the CAP theorem?",
+    "How does database sharding work?",
+    "What is a B+ tree?",
+    "What is MongoDB?",
+    "What is a stored procedure?",
+    "How does a query optimizer choose a plan?",
+    "What is a database trigger?"
+  ]
+}
