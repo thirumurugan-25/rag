@@ -1,4 +1,4 @@
-# Results log
+﻿# Results log
 
 Embedding model: all-MiniLM-L6-v2. LLM: gemini-3.5-flash-lite. Chunks: 80 words, 20 overlap, top 3.
 Test sets: "13+10" = 13 answerable and 10 out-of-scope questions; "19+10" = the same plus 6 messy, real-world phrasings (eval_questions.json), on machine-learning study notes.
@@ -18,7 +18,7 @@ Findings:
 Caveats:
 - The keyword rule was designed after seeing the "k means" failure, so v3's gain on this test set is optimistic. The claim supported is: fixed the known failure without new failures on 29 questions.
 - Hit rate counts the right chunk anywhere in the top 3 and does not measure ranking quality.
-- Test sets are small and were written by the developer on one document.uvicorn api:app
+- Test sets are small and were written by the developer on one document.
 
 ## Ranking quality (19 answerable questions, top 3 chunks)
 
@@ -45,7 +45,7 @@ Whole system (hybrid + Gemini): 10/10 out-of-scope questions refused (4 by the g
 - Retrieval is strong on an unseen document, including messy phrasings and a mixed index.
 - The ranking gain of hybrid search on the ML notes (Hit@1 74% to 89%) did not repeat here: the two modes tie. Hybrid was neutral or better on both documents, never worse, so no general improvement is claimed.
 - The score gate only stops clearly unrelated questions. Related-but-missing topics (CAP theorem, sharding, MongoDB...) pass the gate and rely on Gemini's refusal, which handled all 6.
-- Caveats: the PDF and
+- Caveats: the PDF and the questions were written by the same author, and the PDF is short (18 chunks), so retrieval is easier than it would be on a large real-world document.
 
 ## Answer correctness (DBMS PDF, eval_answers.json)
 
