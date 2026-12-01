@@ -57,6 +57,14 @@ def add_document(name, text):
     chunks = chunk_text(text)
     if not chunks:
         raise ValueError("The document has no text.")
+    with db() as conn:
+        exists = conn.execute(
+            "SELECT 1 FROM documents WHERE name = ?", (name,)
+        ).fetchone()
+    if exists:
+        raise ValueError(
+            f'"{name}" is already stored. Delete it first to upload a new version.'
+        )
     vectors = embed_texts(chunks)
     with db() as conn:
         cursor = conn.execute(
