@@ -1,4 +1,4 @@
-# RAG Document Q&A
+﻿# RAG Document Q&A
 
 A full-stack chatbot that answers questions **only from documents you upload** (.txt, .md, .pdf), cites the passages it used, and **refuses** when the answer is not in the documents.
 
@@ -113,7 +113,7 @@ Full log with every version, failures and caveats: [RESULTS.md](RESULTS.md).
 ## Limitations
 
 - Test sets are small and were written by the author, so results show the system works on these cases, not that it is generally accurate.
-- Constants (0.20 score cutoff, 0.5 keyword coverage, RRF constant 60) were chosen after seeing failures and not tuned.
+- Constants (0.10 score cutoff, 0.5 keyword coverage, RRF constant 60) were chosen after seeing failures and not tuned.
 - Fixed-size word chunks can cut a sentence in half; sentence-aware chunking is a planned improvement.
 - No OCR for scanned PDFs; tables and images are not understood.
 - Answer-correctness tests cover single-passage lookups only, not questions that need several passages.

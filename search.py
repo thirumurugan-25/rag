@@ -1,10 +1,10 @@
-import numpy as np
+﻿import numpy as np
 
 from embedder import embed_texts
 from lexical import KeywordIndex
 from store import load_all
 
-MIN_SCORE = 0.20             # a chunk is relevant if its cosine similarity is at least this ...
+MIN_SCORE = 0.10             # a chunk is relevant if its cosine similarity is at least this ...
 MIN_COVERAGE = 1.0           # ... or it contains every keyword of the question
 MIN_KEYWORD_COVERAGE = 0.5   # a chunk only gets a keyword vote if it has at least half of the question's keywords
 RRF_K = 60

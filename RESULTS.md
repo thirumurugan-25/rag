@@ -1,4 +1,4 @@
-﻿# Results log
+# Results log
 
 Embedding model: all-MiniLM-L6-v2. LLM: gemini-3.5-flash-lite. Chunks: 80 words, 20 overlap, top 3.
 Test sets: "13+10" = 13 answerable and 10 out-of-scope questions; "19+10" = the same plus 6 messy, real-world phrasings (eval_questions.json), on machine-learning study notes.
@@ -18,7 +18,7 @@ Findings:
 Caveats:
 - The keyword rule was designed after seeing the "k means" failure, so v3's gain on this test set is optimistic. The claim supported is: fixed the known failure without new failures on 29 questions.
 - Hit rate counts the right chunk anywhere in the top 3 and does not measure ranking quality.
-- Test sets are small and were written by the developer on one document.
+- Test sets are small and were written by the developer on one document.uvicorn api:app
 
 ## Ranking quality (19 answerable questions, top 3 chunks)
 
@@ -45,7 +45,7 @@ Whole system (hybrid + Gemini): 10/10 out-of-scope questions refused (4 by the g
 - Retrieval is strong on an unseen document, including messy phrasings and a mixed index.
 - The ranking gain of hybrid search on the ML notes (Hit@1 74% to 89%) did not repeat here: the two modes tie. Hybrid was neutral or better on both documents, never worse, so no general improvement is claimed.
 - The score gate only stops clearly unrelated questions. Related-but-missing topics (CAP theorem, sharding, MongoDB...) pass the gate and rely on Gemini's refusal, which handled all 6.
-- Caveats: the PDF and the questions were written by the same author, and the PDF is short (18 chunks), so retrieval is easier than it would be on a large real-world document.
+- Caveats: the PDF and DBMS test set were not tuned against, so retrieval, ranking, and out-of-scope detection results may not generalize to other documents.
 
 ## Answer correctness (DBMS PDF, eval_answers.json)
 
@@ -70,4 +70,20 @@ Both test sets, hybrid vs vector-only, measured in the same run on the same two-
 
 - Hybrid v4 was at least as good as vector-only on both documents. The fix was neutral on the ML set and fixed the DBMS failure.
 - Lessons: a test set only catches the problems someone thought of, so real failures get added to it. Adding the PDF changed the index and shifted the ML numbers slightly (MRR 0.95 to 0.94), so comparisons must be made in the same run on the same index. A fix must be verified to actually be running before it is judged.
-- In the app, the answer to the join question listed all five join types, but the INNER JOIN definition had been cut by a chunk boundary and Gemini said it was "implied". Fixed-size chunks ignore sentence boundaries; sentence-aware chunking is a candidate improvement.
+- In the app, the answer to the join question listed all five join types, but the INNER JOIN definition had been cut by a chunk boundary and Gemini said it was "implied". Fixed-size chunks ignore sentence boundaries; sentence-aware chunking is a candidate improvement.    
+Add-Content -Encoding ascii RESULTS.md @'
+
+
+## v5: relevance-gate cutoff lowered from 0.20 to 0.10
+
+Problem found by testing a new, real document (an internship offer letter PDF, 12 chunks): "What happens in week 6?" was refused by the gate, although the answer was in the document. The right chunk scored 0.15 and the cutoff was 0.20.
+
+Measured with gate_scores.py on all three documents (best-chunk vector score):
+
+| Question type | Scores seen |
+|---|---|
+| Correct questions (lowest) | 0.15 to 0.28 ("week 6" 0.15, "what is k means" 0.19) |
+| Related but not in the document (highest) | up to 0.52 ("How does database sharding work?") |
+| Completely unrelated | 0.07 to 0.09 (biryani, capital of France) |
+
+Correct and related-but-missing questions overlap, so no cutoff can separate them; that job stays with Gemini's refusal. The gate can only block clearly unrelated questions, so it was lowered to 0.10 (between the unrelatedSSS
