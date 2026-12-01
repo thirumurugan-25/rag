@@ -77,7 +77,7 @@ Open http://127.0.0.1:8000, upload a document, and ask questions. A sample docum
 ## Tests and evaluation
 
 ```powershell
-python -m pytest -q          # 21 unit tests, no API key needed
+python -m pytest -q          # 23 unit tests, no API key needed
 python evaluate.py           # retrieval: vector-only vs hybrid
 python evaluate.py eval_dbms.json
 python eval_refusal.py       # whole-system refusal (calls Gemini)
@@ -118,3 +118,4 @@ Full log with every version, failures and caveats: [RESULTS.md](RESULTS.md).
 - No OCR for scanned PDFs; tables and images are not understood.
 - Answer-correctness tests cover single-passage lookups only, not questions that need several passages.
 - Each question is answered independently (chat history is stored but not used as context).
+
