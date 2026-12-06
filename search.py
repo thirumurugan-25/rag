@@ -1,22 +1,56 @@
-﻿import numpy as np
+﻿import threading
+from collections import OrderedDict
+
+import numpy as np
 
 from embedder import embed_texts
 from lexical import KeywordIndex
-from store import load_all
+from store import LOCAL_OWNER, load_all
 
 MIN_SCORE = 0.10             # a chunk is relevant if its cosine similarity is at least this ...
 MIN_COVERAGE = 1.0           # ... or it contains every keyword of the question
 MIN_KEYWORD_COVERAGE = 0.5   # a chunk only gets a keyword vote if it has at least half of the question's keywords
 RRF_K = 60
+MAX_CACHED_VISITORS = 50     # visitor indexes kept in memory; the oldest are dropped first
 
-chunks, chunk_vectors = load_all()
-keyword_index = KeywordIndex(chunks)
+_lock = threading.Lock()
 
 
-def reload():
+def _load(owner):
+    owner_chunks, owner_vectors = load_all(owner)
+    return owner_chunks, owner_vectors, KeywordIndex(owner_chunks)
+
+
+# The local index keeps its old module-level names so scripts such as gate_scores.py still work.
+chunks, chunk_vectors, keyword_index = _load(LOCAL_OWNER)
+_visitor_indexes = OrderedDict()
+
+
+def reload(owner=LOCAL_OWNER):
     global chunks, chunk_vectors, keyword_index
-    chunks, chunk_vectors = load_all()
-    keyword_index = KeywordIndex(chunks)
+    with _lock:
+        if owner == LOCAL_OWNER:
+            chunks, chunk_vectors, keyword_index = _load(LOCAL_OWNER)
+        else:
+            _visitor_indexes.pop(owner, None)
+
+
+def clear_cache():
+    with _lock:
+        _visitor_indexes.clear()
+
+
+def _index_for(owner):
+    with _lock:
+        if owner == LOCAL_OWNER:
+            return chunks, chunk_vectors, keyword_index
+        if owner in _visitor_indexes:
+            _visitor_indexes.move_to_end(owner)
+        else:
+            _visitor_indexes[owner] = _load(owner)
+            while len(_visitor_indexes) > MAX_CACHED_VISITORS:
+                _visitor_indexes.popitem(last=False)
+        return _visitor_indexes[owner]
 
 
 def _ranks(scores):
@@ -27,15 +61,16 @@ def _ranks(scores):
     return ranks
 
 
-def search(question, top_k=3, hybrid=True):
-    if len(chunks) == 0:
+def search(question, top_k=3, hybrid=True, owner=LOCAL_OWNER):
+    owner_chunks, owner_vectors, owner_keywords = _index_for(owner)
+    if len(owner_chunks) == 0:
         return []
     question_vector = embed_texts([question])[0]
-    vector_scores = chunk_vectors @ question_vector
+    vector_scores = owner_vectors @ question_vector
 
     if hybrid:
-        bm25_scores = np.array(keyword_index.scores(question))
-        coverage = np.array(keyword_index.coverage(question))
+        bm25_scores = np.array(owner_keywords.scores(question))
+        coverage = np.array(owner_keywords.coverage(question))
         fused = 1.0 / (RRF_K + _ranks(vector_scores))
         has_keywords = (bm25_scores > 0) & (coverage >= MIN_KEYWORD_COVERAGE)
         fused = fused + np.where(
@@ -43,13 +78,13 @@ def search(question, top_k=3, hybrid=True):
         )
         order = np.argsort(fused)[::-1][:top_k]
     else:
-        coverage = np.zeros(len(chunks))
+        coverage = np.zeros(len(owner_chunks))
         order = np.argsort(vector_scores)[::-1][:top_k]
 
     return [
         {
-            "source": chunks[i]["source"],
-            "text": chunks[i]["text"],
+            "source": owner_chunks[i]["source"],
+            "text": owner_chunks[i]["text"],
             "score": float(vector_scores[i]),
             "coverage": float(coverage[i]),
             "relevant": bool(
@@ -61,8 +96,8 @@ def search(question, top_k=3, hybrid=True):
     ]
 
 
-def retrieve(question, top_k=3, hybrid=True):
-    return [r for r in search(question, top_k, hybrid) if r["relevant"]]
+def retrieve(question, top_k=3, hybrid=True, owner=LOCAL_OWNER):
+    return [r for r in search(question, top_k, hybrid, owner) if r["relevant"]]
 
 
 if __name__ == "__main__":

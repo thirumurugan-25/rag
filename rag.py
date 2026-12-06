@@ -1,5 +1,6 @@
-from search import retrieve
 from llm import generate
+from search import retrieve
+from store import LOCAL_OWNER
 
 NOT_FOUND = "I could not find that in the documents."
 
@@ -18,8 +19,8 @@ def build_prompt(question, results):
     return f"{INSTRUCTIONS}\n\nContext:\n{context}\n\nQuestion: {question}"
 
 
-def answer(question):
-    results = retrieve(question)
+def answer(question, owner=LOCAL_OWNER):
+    results = retrieve(question, owner=owner)
     if not results:
         return {"answer": NOT_FOUND, "sources": []}
     prompt = build_prompt(question, results)
