@@ -3,7 +3,7 @@
     {"question": "How long is the internship?", "keywords": ["6 weeks"]},
     {"question": "Is there a stipend?", "keywords": ["There will be NO stipend"]},
     {"question": "What are the criteria for certification?", "keywords": ["Criteria for certification"]},
-    {"question": "What happens in week 6?", "keywords": ["Week 6 Project Submission"]},
+    {"question": "What happens in week 6?", "keywords": ["Project Submission (PPT)"]},
     {"question": "On what grounds can the internship be terminated?", "keywords": ["Not in touch with mentor"]}
   ],
   "unanswerable": [
@@ -13,5 +13,6 @@
     "How do I cook biryani?"
   ]
 }
+
 
 

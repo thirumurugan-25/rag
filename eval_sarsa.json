@@ -1,0 +1,15 @@
+{
+  "answerable": [
+    {"question": "What is Q-Learning?", "keywords": ["off-policy TD control algorithm"]},
+    {"question": "What does SARSA stand for?", "keywords": ["State-Action-Reward-State-Action"]},
+    {"question": "What is the penalty for stepping into the cliff?", "keywords": ["heavy penalty"]},
+    {"question": "Which algorithm learns the safer path in cliff walking, and why?", "keywords": ["safer path higher up"]},
+    {"question": "When should you use SARSA instead of Q-Learning?", "keywords": ["training safety is paramount"]},
+    {"question": "What is the difference between Q-Learning and SARSA?", "keywords": ["Uses actual next action taken"]},
+    {"question": "What is the Q-Learning update rule?", "keywords": ["Q-Learning Update Rule"]}
+  ],
+  "unanswerable": [
+    "What is a Deep Q-Network?",
+    "Which algorithm converges faster?"
+  ]
+}

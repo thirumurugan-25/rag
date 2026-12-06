@@ -96,6 +96,10 @@ Measured on two documents (ML study notes, 8 chunks; DBMS notes PDF, 18 chunks) 
 | DBMS (22 questions) | Hybrid | 100% | 91% | 0.95 |
 | ML notes (19 questions) | Vector only | 95% | 74% | 0.82 |
 | ML notes (19 questions) | Hybrid | 100% | 89% | 0.94 |
+| Offer letter PDF with a table (5 questions) | Vector only | 100% | 100% | 1.00 |
+| Offer letter PDF with a table (5 questions) | Hybrid | 100% | 100% | 1.00 |
+| Comparison PDF with a table (7 questions) | Vector only | 100% | 86% | 0.93 |
+| Comparison PDF with a table (7 questions) | Hybrid | 100% | 71% | 0.86 |
 
 - **Refusal:** all 10 out-of-scope questions were refused on each document by the whole system (gate plus Gemini). The gate alone stops only clearly unrelated questions; topic-related ones (e.g. "What is the CAP theorem?" against database notes) depend on the prompt-level refusal.
 - **Answer correctness:** 13/13 single-fact questions passed required-word checks, including a trap question that checks the model adds no outside facts.
@@ -115,7 +119,7 @@ Full log with every version, failures and caveats: [RESULTS.md](RESULTS.md).
 - Test sets are small and were written by the author, so results show the system works on these cases, not that it is generally accurate.
 - Constants (0.10 score cutoff, 0.5 keyword coverage, RRF constant 60) were chosen after seeing failures and not tuned.
 - Fixed-size word chunks can cut a sentence in half; sentence-aware chunking is a planned improvement.
-- No OCR for scanned PDFs; tables and images are not understood.
+- No OCR for scanned PDFs, and images are not understood. Tables are read row by row, which works on tables with detectable cell borders (tested on two PDFs only). Bullet symbols in some PDFs appear as "(cid:127)" in the sources.
 - Answer-correctness tests cover single-passage lookups only, not questions that need several passages.
 - Each question is answered independently (chat history is stored but not used as context).
 
