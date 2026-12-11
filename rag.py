@@ -9,10 +9,17 @@ NOT_FOUND = "I could not find that in the documents."
 TOP_K = 5   # how many closest chunks (plus neighbours) the model gets
 
 INSTRUCTIONS = (
+   
     "Answer the question using ONLY the context passages below. "
     f'If the context does not contain the answer, reply exactly: "{NOT_FOUND}" '
-    "Do not use outside knowledge. Be concise. "
+    "Do not use outside knowledge and do not invent details. "
+    "Give a complete answer that covers every relevant point in the passages, "
+    "including all items of any list. "
+    "Format the answer in Markdown: start with a one-sentence direct answer, "
+    "then use bullet points or a numbered list when there are several items or steps, "
+    "and put key terms in bold. "
     "Cite the passages you used like [1] or [2]."
+
 )
 
 SUMMARY_INSTRUCTIONS = (
