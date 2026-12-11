@@ -123,3 +123,48 @@ Full log with every version, failures and caveats: [RESULTS.md](RESULTS.md).
 - Answer-correctness tests cover single-passage lookups only, not questions that need several passages.
 - Each question is answered independently (chat history is stored but not used as context).
 
+## Deploy and run it publicly
+
+The app has a public mode (`MULTI_USER=1`) so strangers can use it from a link without seeing each other's files.
+
+### Run it
+
+Terminal 1 (the app):
+
+```
+$env:MULTI_USER = "1"
+uvicorn api:app
+```
+
+Terminal 2 (a free Cloudflare quick tunnel, no account needed):
+
+```
+cloudflared tunnel --url http://localhost:8000
+```
+
+It prints a link like `https://something-random.trycloudflare.com`. Anyone with that link can upload a PDF or text file and ask questions about it.
+
+### What public mode does
+
+- Each visitor gets a random session cookie and a private space. Nobody can see another visitor's documents or chat history.
+- Limits per visitor: 5 documents, 600 chunks, 5 MB per upload, 1000 characters per question.
+- Rate limits: 6 questions per minute per visitor and 15 per minute for the whole server (the app uses one shared Gemini API key).
+- A visitor's data is deleted after 24 hours.
+- Error messages are generic, so internals are not exposed.
+- The API key lives in `.env`, which is never committed.
+
+### Honest limitations
+
+- It is only online while my PC is on and both terminals are running. The link changes every time the tunnel restarts.
+- Scanned PDFs (images with no text) are not supported. There is no OCR.
+- Summary questions use evenly spaced samples of the document, not the whole text.
+- Test sets are small and written by me, so the accuracy numbers above are indicative, not a guarantee for every PDF.
+
+### Always-on options
+
+The included `Dockerfile` runs the same app on any Docker host (for example a free Oracle Cloud VM or a paid Hugging Face Space).
+
+### Later improvements
+
+- Neighbour expansion: each retrieved chunk is sent with the chunks before and after it, so answers that cross a chunk boundary are complete.
+- Summary mode for "summarize" or "overview" questions.
