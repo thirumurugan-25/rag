@@ -110,6 +110,28 @@ def retrieve(question, top_k=3, hybrid=True, owner=LOCAL_OWNER):
     return [r for r in search(question, top_k, hybrid, owner) if r["relevant"]]
 
 
+def overview(owner=LOCAL_OWNER, max_chunks=10):
+    """Evenly spaced chunks from across the whole of an owner's documents (for summaries)."""
+    owner_chunks, _, _ = _index_for(owner)
+    n = len(owner_chunks)
+    if n == 0:
+        return []
+    if n <= max_chunks:
+        picks = list(range(n))
+    else:
+        picks = sorted({round(k * (n - 1) / (max_chunks - 1)) for k in range(max_chunks)})
+    return [
+        {
+            "source": owner_chunks[i]["source"],
+            "text": owner_chunks[i]["text"],
+            "score": 0.0,
+            "coverage": 0.0,
+            "relevant": True,
+        }
+        for i in picks
+    ]
+
+
 if __name__ == "__main__":
     question = input("Ask a question: ")
     results = retrieve(question)
