@@ -12,6 +12,7 @@ MIN_COVERAGE = 1.0           # ... or it contains every keyword of the question
 MIN_KEYWORD_COVERAGE = 0.5   # a chunk only gets a keyword vote if it has at least half of the question's keywords
 RRF_K = 60
 MAX_CACHED_VISITORS = 50     # visitor indexes kept in memory; the oldest are dropped first
+NEIGHBOURS = 1               # also give the model this many chunks before and after each hit
 
 _lock = threading.Lock()
 
@@ -61,6 +62,15 @@ def _ranks(scores):
     return ranks
 
 
+def _with_neighbours(owner_chunks, i):
+    """Text of chunk i plus its neighbours from the same document."""
+    parts = []
+    for j in range(i - NEIGHBOURS, i + NEIGHBOURS + 1):
+        if 0 <= j < len(owner_chunks) and owner_chunks[j]["source"] == owner_chunks[i]["source"]:
+            parts.append(owner_chunks[j]["text"])
+    return " ".join(parts)
+
+
 def search(question, top_k=3, hybrid=True, owner=LOCAL_OWNER):
     owner_chunks, owner_vectors, owner_keywords = _index_for(owner)
     if len(owner_chunks) == 0:
@@ -84,7 +94,7 @@ def search(question, top_k=3, hybrid=True, owner=LOCAL_OWNER):
     return [
         {
             "source": owner_chunks[i]["source"],
-            "text": owner_chunks[i]["text"],
+            "text": _with_neighbours(owner_chunks, i),
             "score": float(vector_scores[i]),
             "coverage": float(coverage[i]),
             "relevant": bool(
